@@ -3,13 +3,17 @@ require_once __DIR__ . "/../config/db.php";
 require_admin();
 include __DIR__ . "/../assets/header.php";
 
-function h($s){ return htmlspecialchars($s ?? "", ENT_QUOTES, 'UTF-8'); }
+function h($s)
+{
+  return htmlspecialchars($s ?? "", ENT_QUOTES, 'UTF-8');
+}
 
 // 1) รับ booking_id จาก GET (?id= หรือ ?booking_id=)
 $booking_id = intval($_GET['id'] ?? $_GET['booking_id'] ?? 0);
 if ($booking_id <= 0) {
   echo '<div class="alert alert-danger">ไม่พบรหัสการจอง</div>';
-  include __DIR__ . "/../assets/footer.php"; exit;
+  include __DIR__ . "/../assets/footer.php";
+  exit;
 }
 
 // 2) ดึงข้อมูลการจอง (ไม่มี tickets แล้ว ใช้ classes/seats แทน)
@@ -37,7 +41,8 @@ $stmt->close();
 
 if (!$booking) {
   echo '<div class="alert alert-danger">ไม่พบข้อมูลการจอง</div>';
-  include __DIR__ . "/../assets/footer.php"; exit;
+  include __DIR__ . "/../assets/footer.php";
+  exit;
 }
 
 // 3) ดึงรายการที่นั่งทั้งหมดของ schedule เดียวกัน + รายการชั้นที่นั่ง
@@ -119,18 +124,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   }
 }
 ?>
-
+<style>
+  body {
+    padding-top: 70px;
+    /* ปรับตามความสูง navbar */
+    min-height: 100vh;
+    margin: 0;
+    background: linear-gradient(to right, #c3dbf0ff, #e5d1faff);
+  }
+</style>
 <h4 class="mb-3">แก้ไขการจอง #<?= intval($booking['booking_id']) ?></h4>
 
-<?php if($err): ?><div class="alert alert-danger"><?= h($err) ?></div><?php endif; ?>
-<?php if($msg): ?><div class="alert alert-success"><?= h($msg) ?></div><?php endif; ?>
+<?php if ($err): ?><div class="alert alert-danger"><?= h($err) ?></div><?php endif; ?>
+<?php if ($msg): ?><div class="alert alert-success"><?= h($msg) ?></div><?php endif; ?>
 
 <div class="card mb-3">
   <div class="card-body">
     <div>ผู้จอง: <strong><?= h($booking['fullname']) ?></strong></div>
     <div>เที่ยว: <?= h($booking['origin_name']) ?> → <?= h($booking['dest_name']) ?></div>
     <div>ขบวน: <?= h($booking['train_number']) ?> (<?= h($booking['type']) ?>)</div>
-    <div>วันที่: <?= h($booking['schedule_date']) ?> เวลา <?= h(substr($booking['departure_time'],0,5)) ?> - <?= h(substr($booking['arrival_time'],0,5)) ?></div>
+    <div>วันที่: <?= h($booking['schedule_date']) ?> เวลา <?= h(substr($booking['departure_time'], 0, 5)) ?> - <?= h(substr($booking['arrival_time'], 0, 5)) ?></div>
     <div>ที่นั่งปัจจุบัน: <strong><?= h($booking['current_seat']) ?></strong></div>
   </div>
 </div>
@@ -139,8 +152,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <div class="col-md-4">
     <label class="form-label">สถานะ</label>
     <select class="form-select" name="status">
-      <?php foreach(['Pending','Confirmed','Cancelled'] as $s): ?>
-        <option value="<?= h($s) ?>" <?= $booking['status']===$s?'selected':''; ?>><?= h($s) ?></option>
+      <?php foreach (['Pending', 'Confirmed', 'Cancelled'] as $s): ?>
+        <option value="<?= h($s) ?>" <?= $booking['status'] === $s ? 'selected' : ''; ?>><?= h($s) ?></option>
       <?php endforeach; ?>
     </select>
   </div>
@@ -149,11 +162,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <label class="form-label">เปลี่ยนที่นั่ง</label>
     <select class="form-select" name="seat_id">
       <option value="">คงเดิม (<?= h($booking['current_seat']) ?>)</option>
-      <?php while($s=$seats->fetch_assoc()): ?>
+      <?php while ($s = $seats->fetch_assoc()): ?>
         <option value="<?= intval($s['seat_id']) ?>"
-          <?= $s['seat_id']==$booking['seat_id'] ? 'selected':''; ?>
-          <?= ($s['is_booked'] && $s['seat_id']!=$booking['seat_id']) ? 'disabled':''; ?>>
-          <?= h($s['seat_number']) ?> <?= ($s['is_booked'] && $s['seat_id']!=$booking['seat_id']) ? '(จองแล้ว)':''; ?>
+          <?= $s['seat_id'] == $booking['seat_id'] ? 'selected' : ''; ?>
+          <?= ($s['is_booked'] && $s['seat_id'] != $booking['seat_id']) ? 'disabled' : ''; ?>>
+          <?= h($s['seat_number']) ?> <?= ($s['is_booked'] && $s['seat_id'] != $booking['seat_id']) ? '(จองแล้ว)' : ''; ?>
         </option>
       <?php endwhile; ?>
     </select>
@@ -162,9 +175,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <div class="col-md-4">
     <label class="form-label">ชั้นที่นั่ง</label>
     <select class="form-select" name="class_id">
-      <?php while($c=$classes->fetch_assoc()): ?>
-        <option value="<?= intval($c['class_id']) ?>" <?= $c['class_id']==$booking['class_id']?'selected':''; ?>>
-          <?= h($c['class_name']) ?> (<?= number_format($c['price'],2) ?>)
+      <?php while ($c = $classes->fetch_assoc()): ?>
+        <option value="<?= intval($c['class_id']) ?>" <?= $c['class_id'] == $booking['class_id'] ? 'selected' : ''; ?>>
+          <?= h($c['class_name']) ?> (<?= number_format($c['price'], 2) ?>)
         </option>
       <?php endwhile; ?>
     </select>
@@ -172,7 +185,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <div class="col-md-4">
     <label class="form-label">ราคา</label>
-    <input class="form-control" type="number" step="0.01" name="price" value="<?= h($booking['price']) ?>"placeholder="120.00/180.00/250.00">
+    <input class="form-control" type="number" step="0.01" name="price" value="<?= h($booking['price']) ?>" placeholder="120.00/180.00/250.00">
   </div>
 
   <div class="col-12">

@@ -7,33 +7,33 @@ $user_id = $_SESSION['user_id'];
 
 // ✅ ถ้ายกเลิก
 if (isset($_GET['cancel'])) {
-    $booking_id = (int)$_GET['cancel'];
+  $booking_id = (int)$_GET['cancel'];
 
-    $check = $conn->prepare("SELECT seat_id FROM bookings WHERE booking_id=? AND user_id=?");
-    $check->bind_param("ii", $booking_id, $user_id);
-    $check->execute();
-    $b = $check->get_result()->fetch_assoc();
+  $check = $conn->prepare("SELECT seat_id FROM bookings WHERE booking_id=? AND user_id=?");
+  $check->bind_param("ii", $booking_id, $user_id);
+  $check->execute();
+  $b = $check->get_result()->fetch_assoc();
 
-    if ($b) {
-        $conn->begin_transaction();
-        try {
-            $del = $conn->prepare("DELETE FROM bookings WHERE booking_id=?");
-            $del->bind_param("i", $booking_id);
-            $del->execute();
+  if ($b) {
+    $conn->begin_transaction();
+    try {
+      $del = $conn->prepare("DELETE FROM bookings WHERE booking_id=?");
+      $del->bind_param("i", $booking_id);
+      $del->execute();
 
-            $upd = $conn->prepare("UPDATE seats SET is_booked=0, booked_by=NULL WHERE seat_id=?");
-            $upd->bind_param("i", $b['seat_id']);
-            $upd->execute();
+      $upd = $conn->prepare("UPDATE seats SET is_booked=0, booked_by=NULL WHERE seat_id=?");
+      $upd->bind_param("i", $b['seat_id']);
+      $upd->execute();
 
-            $conn->commit();
-            echo "<div class='alert alert-success'>✅ ยกเลิกการจองเรียบร้อยแล้ว</div>";
-        } catch (Exception $e) {
-            $conn->rollback();
-            echo "<div class='alert alert-danger'>❌ เกิดข้อผิดพลาด: ".$e->getMessage()."</div>";
-        }
-    } else {
-        echo "<div class='alert alert-danger'>❌ ไม่พบข้อมูลการจองนี้</div>";
+      $conn->commit();
+      echo "<div class='alert alert-success'>✅ ยกเลิกการจองเรียบร้อยแล้ว</div>";
+    } catch (Exception $e) {
+      $conn->rollback();
+      echo "<div class='alert alert-danger'>❌ เกิดข้อผิดพลาด: " . $e->getMessage() . "</div>";
     }
+  } else {
+    echo "<div class='alert alert-danger'>❌ ไม่พบข้อมูลการจองนี้</div>";
+  }
 }
 
 // ✅ ดึงการจองทั้งหมด
@@ -58,32 +58,44 @@ $res = $stmt->get_result();
 ?>
 
 <style>
-.table-custom {
-  background: #fff;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-}
-.table-custom thead {
-  background: linear-gradient(135deg, #007bff, #6610f2);
-  color: #fff;
-}
-.table-custom tbody tr:hover {
-  background: #f9f9ff;
-  transition: 0.2s;
-}
-.btn-cancel {
-  background: #dc3545;
-  color: #fff;
-  border: none;
-  padding: 4px 10px;
-  border-radius: 6px;
-  transition: all 0.3s ease;
-}
-.btn-cancel:hover {
-  background: #bb2d3b;
-  transform: scale(1.05);
-}
+  .table-custom {
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .table-custom thead {
+    background: linear-gradient(135deg, #007bff, #6610f2);
+    color: #fff;
+  }
+
+  .table-custom tbody tr:hover {
+    background: #f9f9ff;
+    transition: 0.2s;
+  }
+
+  .btn-cancel {
+    background: #dc3545;
+    color: #fff;
+    border: none;
+    padding: 4px 10px;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+  }
+
+  .btn-cancel:hover {
+    background: #bb2d3b;
+    transform: scale(1.05);
+  }
+
+  body {
+    padding-top: 70px;
+    /* ปรับตามความสูง navbar */
+    min-height: 100vh;
+    margin: 0;
+    background: linear-gradient(to right, #c3dbf0ff, #e5d1faff);
+  }
 </style>
 
 <h2 class="mt-4 mb-3">📋 การจองของฉัน</h2>
@@ -109,7 +121,9 @@ $res = $stmt->get_result();
       </thead>
       <tbody>
         <?php if ($res->num_rows === 0): ?>
-          <tr><td colspan="12" class="text-center">❌ ยังไม่มีการจอง</td></tr>
+          <tr>
+            <td colspan="12" class="text-center">❌ ยังไม่มีการจอง</td>
+          </tr>
         <?php else: ?>
           <?php while ($row = $res->fetch_assoc()): ?>
             <tr>
@@ -121,11 +135,11 @@ $res = $stmt->get_result();
               <td><?= $row['arrival_time'] ?></td>
               <td><?= htmlspecialchars($row['class_name']) ?></td>
               <td><?= htmlspecialchars($row['seat_number']) ?></td>
-              <td><?= number_format($row['price'],2) ?> บาท</td>
+              <td><?= number_format($row['price'], 2) ?> บาท</td>
               <td>
-                <?php if ($row['status']=="Confirmed"): ?>
+                <?php if ($row['status'] == "Confirmed"): ?>
                   <span class="badge bg-success"><?= $row['status'] ?></span>
-                <?php elseif ($row['status']=="Pending"): ?>
+                <?php elseif ($row['status'] == "Pending"): ?>
                   <span class="badge bg-warning text-dark"><?= $row['status'] ?></span>
                 <?php else: ?>
                   <span class="badge bg-danger"><?= $row['status'] ?></span>
@@ -133,9 +147,9 @@ $res = $stmt->get_result();
               </td>
               <td><?= $row['booking_date'] ?></td>
               <td>
-                <a href="my_bookings.php?cancel=<?= $row['booking_id'] ?>" 
-                   onclick="return confirm('คุณต้องการยกเลิกการจองนี้หรือไม่?')" 
-                   class="btn-cancel btn-sm">ยกเลิก</a>
+                <a href="my_bookings.php?cancel=<?= $row['booking_id'] ?>"
+                  onclick="return confirm('คุณต้องการยกเลิกการจองนี้หรือไม่?')"
+                  class="btn-cancel btn-sm">ยกเลิก</a>
               </td>
             </tr>
           <?php endwhile; ?>

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/../config/db.php";
-unset($_SESSION['user_id']); session_destroy();
-header("Location: login.php"); exit;
-?>
+unset($_SESSION['user_id']);
+session_destroy();
+header("Location: login.php");
+exit;

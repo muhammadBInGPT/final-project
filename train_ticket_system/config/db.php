@@ -16,20 +16,27 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 // ตรวจสอบสิทธิ์
-function is_admin() { return isset($_SESSION['admin_id']); }
-function is_user() { return isset($_SESSION['user_id']); }
+function is_admin()
+{
+    return isset($_SESSION['admin_id']);
+}
+function is_user()
+{
+    return isset($_SESSION['user_id']);
+}
 
-function require_admin() {
+function require_admin()
+{
     if (!is_admin()) {
         header("Location: /train_ticket_system/admin/login.php");
         exit;
     }
 }
 
-function require_user() {
+function require_user()
+{
     if (!is_user()) {
         header("Location: /train_ticket_system/user/login.php");
         exit;
     }
 }
-?>

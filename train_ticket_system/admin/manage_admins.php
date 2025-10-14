@@ -51,7 +51,15 @@ $result = $conn->query("SELECT user_id, fullname, email, phone, role FROM users"
 
 include __DIR__ . "/../assets/header.php";
 ?>
-
+<style>
+    body {
+        padding-top: 70px;
+        /* ปรับตามความสูง navbar */
+        min-height: 100vh;
+        margin: 0;
+        background: linear-gradient(to right, #c3dbf0ff, #e5d1faff);
+    }
+</style>
 <h2 class="mt-4">จัดการผู้ใช้ & แอดมิน</h2>
 
 <table class="table table-bordered">
@@ -67,36 +75,36 @@ include __DIR__ . "/../assets/header.php";
     </thead>
     <tbody>
         <?php while ($row = $result->fetch_assoc()): ?>
-        <tr>
-            <td><?= $row['user_id'] ?></td>
-            <td><?= htmlspecialchars($row['fullname']) ?></td>
-            <td><?= htmlspecialchars($row['email']) ?></td>
-            <td><?= htmlspecialchars($row['phone']) ?></td>
-            <td>
-                <span class="badge <?= $row['role'] === 'admin' ? 'bg-warning text-dark' : 'bg-secondary' ?>">
-                    <?= $row['role'] ?>
-                </span>
-            </td>
-            <td>
-                <!-- ปุ่มสลับ role -->
-                <a href="manage_admins.php?toggle=<?= $row['user_id'] ?>" 
-                   class="btn btn-sm btn-info">
-                   เปลี่ยนเป็น <?= $row['role'] === 'admin' ? 'user' : 'admin' ?>
-                </a>
+            <tr>
+                <td><?= $row['user_id'] ?></td>
+                <td><?= htmlspecialchars($row['fullname']) ?></td>
+                <td><?= htmlspecialchars($row['email']) ?></td>
+                <td><?= htmlspecialchars($row['phone']) ?></td>
+                <td>
+                    <span class="badge <?= $row['role'] === 'admin' ? 'bg-warning text-dark' : 'bg-secondary' ?>">
+                        <?= $row['role'] ?>
+                    </span>
+                </td>
+                <td>
+                    <!-- ปุ่มสลับ role -->
+                    <a href="manage_admins.php?toggle=<?= $row['user_id'] ?>"
+                        class="btn btn-sm btn-info">
+                        เปลี่ยนเป็น <?= $row['role'] === 'admin' ? 'user' : 'admin' ?>
+                    </a>
 
-                <!-- ปุ่ม reset password -->
-                <form method="post" style="display:inline-block;">
-                    <input type="hidden" name="user_id" value="<?= $row['user_id'] ?>">
-                    <input type="password" name="new_password" placeholder="รหัสใหม่" required>
-                    <button type="submit" name="reset" class="btn btn-sm btn-warning">เปลี่ยนรหัส</button>
-                </form>
+                    <!-- ปุ่ม reset password -->
+                    <form method="post" style="display:inline-block;">
+                        <input type="hidden" name="user_id" value="<?= $row['user_id'] ?>">
+                        <input type="password" name="new_password" placeholder="รหัสใหม่" required>
+                        <button type="submit" name="reset" class="btn btn-sm btn-warning">เปลี่ยนรหัส</button>
+                    </form>
 
-                <!-- ปุ่มลบ -->
-                <a href="manage_admins.php?delete=<?= $row['user_id'] ?>" 
-                   onclick="return confirm('ยืนยันการลบผู้ใช้นี้หรือไม่?')" 
-                   class="btn btn-sm btn-danger">ลบ</a>
-            </td>
-        </tr>
+                    <!-- ปุ่มลบ -->
+                    <a href="manage_admins.php?delete=<?= $row['user_id'] ?>"
+                        onclick="return confirm('ยืนยันการลบผู้ใช้นี้หรือไม่?')"
+                        class="btn btn-sm btn-danger">ลบ</a>
+                </td>
+            </tr>
         <?php endwhile; ?>
     </tbody>
 </table>

@@ -296,6 +296,13 @@ CREATE TABLE `users` (
 -- Dumping data for table `users`
 --
 
+CREATE TABLE visitors (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ip_address VARCHAR(100),
+  visit_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
 INSERT INTO `users` (`user_id`, `fullname`, `email`, `password`, `phone`, `role`) VALUES
 (1, 'System Admin', 'admin@example.com', '$2b$12$90k8QZoFaBC0nZ6LumysRepJUviLtA1uTKmDMs7412.WxBu.wF.IK', '0800000000', 'admin'),
 (2, 'muhammad BInGPT', 'mastertiger123098@gmail.com', '$2y$10$dCqlkmPV1omI3jO6XI2jBu.BZrfmounC3jbQQodb7KQ4OfvPyKjge', '1234567890', 'user');
